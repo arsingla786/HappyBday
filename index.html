@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ffe8f0" />
+  <title>Happy Birthday Khushi! 🎂✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient floating sparkles -->
+  <div class="bg-sparkles" id="bgSparkles" aria-hidden="true"></div>
+
+  <!-- Confetti canvas overlay -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- Floating balloons container -->
+  <div class="balloons-layer" id="balloonsLayer" aria-hidden="true"></div>
+
+  <main class="stage">
+    <!-- SCENE 1: Cake & Candles -->
+    <section class="scene scene-cake is-active" id="cakeScene" aria-label="Birthday Cake">
+      <div class="cake-wrapper" id="cakeWrapper">
+        <!-- Warm candlelight glow -->
+        <div class="candle-ambient-glow" id="ambientGlow" aria-hidden="true"></div>
+
+        <!-- 5 Interactive Candles -->
+        <div class="candles-row" id="candlesRow">
+          <button class="candle" type="button" data-candle="0" aria-label="Blow out candle 1">
+            <span class="smoke"></span>
+            <span class="flame">
+              <span class="flame-inner"></span>
+            </span>
+            <span class="wick"></span>
+            <span class="candle-body candle-pink"></span>
+          </button>
+          <button class="candle" type="button" data-candle="1" aria-label="Blow out candle 2">
+            <span class="smoke"></span>
+            <span class="flame">
+              <span class="flame-inner"></span>
+            </span>
+            <span class="wick"></span>
+            <span class="candle-body candle-lavender"></span>
+          </button>
+          <button class="candle" type="button" data-candle="2" aria-label="Blow out candle 3">
+            <span class="smoke"></span>
+            <span class="flame">
+              <span class="flame-inner"></span>
+            </span>
+            <span class="wick"></span>
+            <span class="candle-body candle-mint"></span>
+          </button>
+          <button class="candle" type="button" data-candle="3" aria-label="Blow out candle 4">
+            <span class="smoke"></span>
+            <span class="flame">
+              <span class="flame-inner"></span>
+            </span>
+            <span class="wick"></span>
+            <span class="candle-body candle-peach"></span>
+          </button>
+          <button class="candle" type="button" data-candle="4" aria-label="Blow out candle 5">
+            <span class="smoke"></span>
+            <span class="flame">
+              <span class="flame-inner"></span>
+            </span>
+            <span class="wick"></span>
+            <span class="candle-body candle-sky"></span>
+          </button>
+        </div>
+
+        <!-- Cute 2-Tier Birthday Cake -->
+        <div class="cake" aria-hidden="true">
+          <div class="tier tier-top">
+            <div class="frosting frosting-top">
+              <span class="drip"></span>
+              <span class="drip"></span>
+              <span class="drip"></span>
+              <span class="drip"></span>
+              <span class="drip"></span>
+            </div>
+            <div class="sprinkles">
+              <span class="sprinkle s1"></span>
+              <span class="sprinkle s2"></span>
+              <span class="sprinkle s3"></span>
+              <span class="sprinkle s4"></span>
+              <span class="sprinkle s5"></span>
+              <span class="sprinkle s6"></span>
+            </div>
+            <div class="cake-face">
+              <span class="eye left"></span>
+              <span class="eye right"></span>
+              <span class="cheek left"></span>
+              <span class="cheek right"></span>
+              <span class="smile"></span>
+            </div>
+          </div>
+
+          <div class="tier tier-bottom">
+            <div class="frosting frosting-bottom">
+              <span class="drip"></span>
+              <span class="drip"></span>
+              <span class="drip"></span>
+              <span class="drip"></span>
+              <span class="drip"></span>
+              <span class="drip"></span>
+              <span class="drip"></span>
+            </div>
+            <div class="ribbon"></div>
+          </div>
+
+          <div class="cake-plate"></div>
+          <div class="cake-stand"></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-mic" id="micBtn" type="button">
+          <span id="micBtnText">Blow the Candles</span>
+        </button>
+        <p class="mic-status" id="micStatus" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- SCENE 2: Balloons & Happy Birthday Khushi -->
+    <section class="scene scene-celebrate" id="celebrateScene" aria-label="Birthday Celebration" hidden>
+      <div class="celebrate-card">
+        <div class="party-poppers" aria-hidden="true">🎉 🎂 🎈</div>
+        <h1 class="bday-heading">
+          <span class="word-happy">Happy</span>
+          <span class="word-bday">Birthday</span>
+          <span class="word-name">Khushi!</span>
+        </h1>
+        <p class="bday-message">
+          Your wish is locked in! ✨<br />
+          Wishing the cutest, sweetest bestie a day full of love, laughter &amp; magic 💖
+        </p>
+        <p class="balloon-hint">Tip: Tap the balloons to pop them! 🎈</p>
+
+        <div class="celebrate-actions">
+          <button class="btn btn-secondary" id="replayBtn" type="button">
+            🕯️ Relight Candles
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
