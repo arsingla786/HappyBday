@@ -10,6 +10,7 @@
   const replayBtn = document.getElementById("replayBtn");
   const balloonsLayer = document.getElementById("balloonsLayer");
   const bgSparkles = document.getElementById("bgSparkles");
+  const bgHearts = document.getElementById("bgHearts");
   const confettiCanvas = document.getElementById("confettiCanvas");
   const ctx = confettiCanvas.getContext("2d");
 
@@ -27,6 +28,7 @@
 
   // Balloon & confetti state
   let balloonTimeouts = [];
+  let celebrationRevealTimeout = null;
   let activeTuneNodes = [];
   let confettiPieces = [];
   let confettiRaf = null;
@@ -156,9 +158,9 @@
     });
   }
 
-  // Ambient sparkles
+  // Ambient sparkles & floating hearts
   function initSparkles() {
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 20; i++) {
       const dot = document.createElement("span");
       dot.className = "sparkle-dot";
       const size = 6 + Math.random() * 10;
@@ -169,6 +171,32 @@
       dot.style.setProperty("--dur", `${2.8 + Math.random() * 3.5}s`);
       dot.style.animationDelay = `${Math.random() * 3}s`;
       bgSparkles.appendChild(dot);
+    }
+  }
+
+  function initHearts() {
+    if (!bgHearts) return;
+    const heartChars = ["💗", "💖", "🌸", "✨"];
+    for (let i = 0; i < 10; i++) {
+      const heart = document.createElement("span");
+      heart.className = "floating-heart";
+      heart.textContent = heartChars[i % heartChars.length];
+      heart.style.left = `${6 + Math.random() * 88}%`;
+      heart.style.setProperty("--h-size", `${12 + Math.random() * 8}px`);
+      heart.style.setProperty("--h-dur", `${8 + Math.random() * 6}s`);
+      heart.style.setProperty("--h-sway", `${(Math.random() - 0.5) * 32}px`);
+      heart.style.animationDelay = `${Math.random() * 8}s`;
+      bgHearts.appendChild(heart);
+    }
+  }
+
+  function triggerHaptic(el) {
+    if (navigator.vibrate) {
+      navigator.vibrate(12);
+    }
+    if (el) {
+      el.classList.add("is-tapped");
+      setTimeout(() => el.classList.remove("is-tapped"), 160);
     }
   }
 
@@ -354,9 +382,9 @@
     balloon.className = "balloon";
 
     const color = BALLOON_COLORS[Math.floor(Math.random() * BALLOON_COLORS.length)];
-    const size = 54 + Math.random() * 28;
-    const left = 5 + Math.random() * 82;
-    const duration = 5.2 + Math.random() * 3.5;
+    const size = 56 + Math.random() * 40;
+    const left = -6 + Math.random() * 98;
+    const duration = 3.2 + Math.random() * 1.6;
 
     balloon.style.left = `${left}%`;
     balloon.style.setProperty("--b-color", color);
@@ -371,14 +399,6 @@
     string.className = "balloon-string";
     balloon.appendChild(string);
 
-    balloon.addEventListener("pointerdown", (e) => {
-      if (balloon.classList.contains("is-popped")) return;
-      balloon.classList.add("is-popped");
-      playPopSound();
-      launchConfetti(22, e.clientX, e.clientY);
-      setTimeout(() => balloon.remove(), 200);
-    });
-
     balloon.addEventListener("animationend", (e) => {
       if (e.animationName === "floatUp") {
         balloon.remove();
@@ -389,9 +409,9 @@
   }
 
   function startBalloons() {
-    // Single wave of balloons floating up once
-    for (let i = 0; i < 16; i++) {
-      const id = setTimeout(spawnBalloon, i * 160);
+    // Single dense wave of balloons covering the whole screen once
+    for (let i = 0; i < 42; i++) {
+      const id = setTimeout(spawnBalloon, i * 45);
       balloonTimeouts.push(id);
     }
   }
@@ -415,38 +435,60 @@
       setTimeout(() => {
         cakeScene.hidden = true;
         cakeScene.classList.remove("is-leaving");
-        celebrateScene.hidden = false;
       }, 420);
+
+      // Reveal the wish + dancing bears right after the balloons float up
+      celebrationRevealTimeout = setTimeout(() => {
+        celebrateScene.hidden = false;
+      }, 2400);
     }, 550);
   }
 
   function resetExperience() {
+    triggerHaptic(replayBtn);
     celebrationStarted = false;
     remaining = TOTAL_CANDLES;
+    if (celebrationRevealTimeout) {
+      clearTimeout(celebrationRevealTimeout);
+      celebrationRevealTimeout = null;
+    }
     stopHappyBirthdayTune();
     stopBalloons();
     micStatus.textContent = "";
 
-    candles.forEach((c) => c.classList.remove("is-out"));
-    updateCounter();
-
     celebrateScene.hidden = true;
     cakeScene.hidden = false;
+
+    // Staggered candle-lighting animation
+    candles.forEach((c, idx) => {
+      c.classList.remove("is-relighting");
+      setTimeout(() => {
+        c.classList.remove("is-out");
+        c.classList.add("is-relighting");
+        setTimeout(() => c.classList.remove("is-relighting"), 500);
+      }, idx * 110);
+    });
+    updateCounter();
   }
 
   // Event listeners
   candles.forEach((candle) => {
     candle.addEventListener("pointerdown", () => {
+      triggerHaptic(candle);
       blowOutCandle(candle);
     });
   });
 
-  micBtn.addEventListener("click", toggleMic);
+  micBtn.addEventListener("click", () => {
+    triggerHaptic(micBtn);
+    toggleMic();
+  });
   replayBtn.addEventListener("click", resetExperience);
   window.addEventListener("resize", resizeCanvas);
 
   // Init
   resizeCanvas();
   initSparkles();
+  initHearts();
   updateCounter();
 })();
