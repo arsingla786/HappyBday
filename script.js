@@ -7,12 +7,14 @@
   const micBtn = document.getElementById("micBtn");
   const micBtnText = document.getElementById("micBtnText");
   const micStatus = document.getElementById("micStatus");
-  const scrollCueBtn = document.getElementById("scrollCueBtn");
   const mailboxSection = document.getElementById("mailboxSection");
   const mailboxBtn = document.getElementById("mailboxBtn");
   const mailboxTapHint = document.getElementById("mailboxTapHint");
   const mailboxBubble = document.getElementById("mailboxBubble");
-  const letterCard = document.getElementById("letterCard");
+  const letterModal = document.getElementById("letterModal");
+  const envelopeStage = document.getElementById("envelopeStage");
+  const letterBackdrop = document.getElementById("letterBackdrop");
+  const letterCloseBtn = document.getElementById("letterCloseBtn");
   const balloonsLayer = document.getElementById("balloonsLayer");
   const bgSparkles = document.getElementById("bgSparkles");
   const bgHearts = document.getElementById("bgHearts");
@@ -35,6 +37,7 @@
   let balloonTimeouts = [];
   let celebrationRevealTimeout = null;
   let activeTuneNodes = [];
+  let tuneLoopTimeout = null;
   let confettiPieces = [];
   let confettiRaf = null;
 
@@ -102,6 +105,10 @@
   }
 
   function stopHappyBirthdayTune() {
+    if (tuneLoopTimeout) {
+      clearTimeout(tuneLoopTimeout);
+      tuneLoopTimeout = null;
+    }
     activeTuneNodes.forEach((osc) => {
       try {
         osc.stop();
@@ -129,7 +136,8 @@
       [698.46, 0.26], [698.46, 0.24], [659.25, 0.48], [523.25, 0.48], [587.33, 0.48], [523.25, 1.05]
     ];
 
-    let cursor = audioCtx.currentTime + 0.05;
+    const startTime = audioCtx.currentTime + 0.05;
+    let cursor = startTime;
     melody.forEach(([freq, dur]) => {
       const osc = audioCtx.createOscillator();
       const overtone = audioCtx.createOscillator();
@@ -161,6 +169,13 @@
       activeTuneNodes.push(osc, overtone);
       cursor += dur;
     });
+
+    const totalMs = (cursor - startTime) * 1000;
+    tuneLoopTimeout = setTimeout(() => {
+      if (celebrationStarted) {
+        playCelebrationChime();
+      }
+    }, totalMs + 600);
   }
 
   // Ambient sparkles & floating hearts
@@ -269,7 +284,7 @@
           audio: {
             echoCancellation: false,
             noiseSuppression: false,
-            autoGainControl: false
+            autoGainControl: true
           }
         });
       } catch {
@@ -278,7 +293,7 @@
       const source = audioCtx.createMediaStreamSource(micStream);
       analyser = audioCtx.createAnalyser();
       analyser.fftSize = 256;
-      analyser.smoothingTimeConstant = 0.4;
+      analyser.smoothingTimeConstant = 0.35;
       source.connect(analyser);
 
       isListening = true;
@@ -287,32 +302,39 @@
       micStatus.textContent = "Blow gently toward your phone's mic 🌬️";
 
       const freqData = new Uint8Array(analyser.frequencyBinCount);
+      const timeData = new Uint8Array(analyser.fftSize);
       let consecutiveBlowFrames = 0;
       let calibrationFrames = 0;
       let baselineSum = 0;
-      let baseline = 20;
+      let baseline = 14;
 
       const detectBlow = () => {
         if (!isListening || celebrationStarted) return;
         analyser.getByteFrequencyData(freqData);
+        analyser.getByteTimeDomainData(timeData);
 
-        // Measure broadband air/wind energy across bins 1..14
         let lowSum = 0;
-        for (let i = 1; i <= 14; i++) {
+        for (let i = 1; i <= 18; i++) {
           lowSum += freqData[i];
         }
-        const lowAvg = lowSum / 14;
+        const lowAvg = lowSum / 18;
 
-        // Auto-calibrate to room noise during the first ~0.3s
-        if (calibrationFrames < 18) {
+        let peak = 0;
+        for (let i = 0; i < timeData.length; i++) {
+          const d = Math.abs(timeData[i] - 128);
+          if (d > peak) peak = d;
+        }
+
+        // Quick 10-frame (~160ms) room-noise baseline, capped so early blowing never locks out
+        if (calibrationFrames < 10) {
           baselineSum += lowAvg;
           calibrationFrames += 1;
-          baseline = baselineSum / calibrationFrames;
+          baseline = Math.min(24, baselineSum / calibrationFrames);
           micRaf = requestAnimationFrame(detectBlow);
           return;
         }
 
-        const isAirBlow = lowAvg > Math.max(48, baseline + 26);
+        const isAirBlow = lowAvg > Math.max(30, baseline + 14) || peak > 18;
         if (isAirBlow) {
           consecutiveBlowFrames += 1;
         } else {
@@ -320,7 +342,7 @@
         }
 
         const now = performance.now();
-        if (consecutiveBlowFrames >= 2 && now - lastBlowTime > 380) {
+        if (consecutiveBlowFrames >= 2 && now - lastBlowTime > 300) {
           lastBlowTime = now;
           consecutiveBlowFrames = 0;
           blowNextLitCandle();
@@ -477,35 +499,63 @@
 
   let mailboxOpened = false;
 
-  if (scrollCueBtn && mailboxSection) {
-    scrollCueBtn.addEventListener("click", () => {
-      triggerHaptic(scrollCueBtn);
-      mailboxSection.scrollIntoView({ behavior: "smooth", block: "start" });
+  function openLetterModal() {
+    if (!letterModal) return;
+    if (envelopeStage) {
+      envelopeStage.classList.remove("is-unfolding");
+    }
+    letterModal.hidden = false;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (envelopeStage) {
+          envelopeStage.classList.add("is-unfolding");
+        }
+      });
     });
   }
 
-  if (mailboxBtn && letterCard) {
+  if (mailboxBtn && letterModal) {
     mailboxBtn.addEventListener("click", (e) => {
       triggerHaptic(mailboxBtn);
-      if (mailboxOpened) return;
-      mailboxOpened = true;
-
-      mailboxBtn.classList.add("is-open");
       playPopSound();
-      launchConfetti(60, e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight * 0.5);
 
-      if (mailboxBubble) {
-        mailboxBubble.textContent = "Yay! A letter for Khushi! 💌";
-      }
-      if (mailboxTapHint) {
-        mailboxTapHint.hidden = true;
-      }
+      if (!mailboxOpened) {
+        mailboxOpened = true;
+        mailboxBtn.classList.add("is-open");
+        launchConfetti(65, e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight * 0.5);
 
-      setTimeout(() => {
-        letterCard.hidden = false;
-        letterCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }, 360);
+        if (mailboxBubble) {
+          mailboxBubble.textContent = "Yay! A letter for Khushi! 💌";
+        }
+        if (mailboxTapHint) {
+          mailboxTapHint.textContent = "Tap to read letter again 💌";
+        }
+
+        setTimeout(openLetterModal, 420);
+      } else {
+        openLetterModal();
+      }
     });
+  }
+
+  function closeLetterModal() {
+    if (letterModal) {
+      letterModal.hidden = true;
+    }
+    if (envelopeStage) {
+      envelopeStage.classList.remove("is-unfolding");
+    }
+  }
+
+  if (letterCloseBtn) {
+    letterCloseBtn.addEventListener("click", () => {
+      triggerHaptic(letterCloseBtn);
+      closeLetterModal();
+    });
+  }
+
+  if (letterBackdrop) {
+    letterBackdrop.addEventListener("click", closeLetterModal);
   }
 
   // Event listeners

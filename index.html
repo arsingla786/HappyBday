@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#ffe8f0" />
+  <meta name="theme-color" content="#fff9e8" />
   <title>Happy Birthday Khushi! 🎂✨</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -132,11 +132,17 @@
     <!-- SCENE 2: Hero Wish + Glass Card + Cute Dancing Bears -->
     <section class="scene scene-celebrate" id="celebrateScene" aria-label="Birthday Celebration" hidden>
       <div class="wish-stage">
-        <div class="wish-top-accents" aria-hidden="true">
-          <span class="mini-float f1">🌸</span>
-          <span class="mini-float f2">✨</span>
-          <span class="mini-float f3">🎁</span>
-          <span class="mini-float f4">⭐</span>
+        <div class="wish-bunting" aria-hidden="true">
+          <svg viewBox="0 0 280 44" class="bunting-svg">
+            <path d="M8 6 Q140 24 272 6" stroke="#d89ab4" stroke-width="2.5" fill="none" stroke-linecap="round" />
+            <polygon points="24,8 44,10 34,30" fill="#ff85b3" />
+            <polygon points="62,12 82,13 72,33" fill="#ffd166" />
+            <polygon points="100,14 120,15 110,35" fill="#c8a2ff" />
+            <polygon points="138,15 158,15 148,35" fill="#8ce9c0" />
+            <polygon points="176,14 196,13 186,33" fill="#8ad8ff" />
+            <polygon points="214,12 234,10 224,30" fill="#ffb694" />
+            <polygon points="250,8 268,7 259,26" fill="#ff85b3" />
+          </svg>
         </div>
 
         <h1 class="bday-heading">
@@ -149,8 +155,8 @@
           <span class="card-corner corner-tl" aria-hidden="true">🌸</span>
           <span class="card-corner corner-br" aria-hidden="true">💖</span>
           <p class="bday-message" id="bdayMessage">
-            To my favorite person — thank you for every laugh, late-night talk, and unforgettable memory! 🥹💖<br />
-            May this year bring you endless happiness, love, and everything your heart wishes for. Keep shining always, bestie! ✨🌸
+            To my favorite person — thank you for every laugh, late-night talks, and unforgettable memories! 🥹💖<br />
+            May this year bring you endless happiness, love, and everything your heart wishes for. Keep shining always, kukuu! ✨🌸
           </p>
         </div>
 
@@ -204,7 +210,26 @@
             </svg>
           </div>
 
-          <div class="bears-center-badge" aria-hidden="true">🎂 ✨ 💖</div>
+          <div class="bears-center-gift" aria-hidden="true">
+            <svg viewBox="0 0 110 106" class="gift-svg">
+              <!-- Ribbon Loops -->
+              <path d="M55 24 C40 6 24 18 42 28 Z" fill="#ff6b9e" />
+              <path d="M55 24 C70 6 86 18 68 28 Z" fill="#ff6b9e" />
+              <circle cx="55" cy="25" r="5" fill="#ffd166" />
+              <!-- Gift Lid -->
+              <rect x="18" y="26" width="74" height="16" rx="6" fill="#ff9ebb" stroke="#4a2545" stroke-width="2.5" />
+              <!-- Gift Box -->
+              <rect x="24" y="42" width="62" height="50" rx="10" fill="#fff3c4" stroke="#4a2545" stroke-width="2.5" />
+              <!-- Vertical Ribbon -->
+              <rect x="49" y="26" width="12" height="66" fill="#ff6b9e" />
+              <!-- Cute Heart on Box -->
+              <path d="M55 72 C46 65 44 57 50 54 C53 52.5 55 55 55 57 C55 55 57 52.5 60 54 C66 57 64 65 55 72 Z" fill="#ffffff" />
+              <!-- Sparkles -->
+              <circle cx="14" cy="22" r="3" fill="#ffd166" />
+              <circle cx="96" cy="26" r="2.5" fill="#c8a2ff" />
+              <circle cx="94" cy="78" r="3" fill="#ff85b3" />
+            </svg>
+          </div>
 
           <!-- Right Dancing Caramel Bear on Cloud -->
           <div class="bear bear-right" aria-hidden="true">
@@ -252,13 +277,9 @@
           </div>
         </div>
 
-        <button class="scroll-cue" id="scrollCueBtn" type="button">
-          <span>Scroll down for a surprise</span>
-          <span class="scroll-arrow" aria-hidden="true">↓</span>
-        </button>
       </div>
 
-      <!-- Scroll-down Mailbox & Letter Section -->
+      <!-- Scroll-down Mailbox Section -->
       <div class="mailbox-section" id="mailboxSection">
         <div class="dotted-trail" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span><span></span>
@@ -317,23 +338,50 @@
           </svg>
           <span class="mailbox-tap-hint" id="mailboxTapHint">Tap mailbox to open 💌</span>
         </button>
-
-        <!-- Unfolding Birthday Letter -->
-        <article class="letter-card" id="letterCard" hidden>
-          <div class="letter-seal" aria-hidden="true">💌</div>
-          <h3 class="letter-heading">Dear Khushi,</h3>
-          <p class="letter-body">
-            Happy Birthday to the girl who makes every single day brighter just by being in it! 🌸
-            <br /><br />
-            Thank you for being my safe place, my favorite person to laugh with, and the kindest, most genuine soul I know. No matter where life takes us, I'm always cheering for you and grateful for every memory we share. 💖
-            <br /><br />
-            Here's to more late-night talks, endless laughter, and all your dreams coming true this year! ✨
-          </p>
-          <p class="letter-sign">With lots of love,<br />Your Bestie 💕</p>
-        </article>
       </div>
     </section>
   </main>
+
+  <!-- Pop-up Envelope & Unfolding Off-White/Yellow Letter Modal -->
+  <div class="letter-modal" id="letterModal" role="dialog" aria-modal="true" aria-labelledby="letterHeading" hidden>
+    <div class="letter-backdrop" id="letterBackdrop"></div>
+    <div class="envelope-stage" id="envelopeStage">
+      <div class="env-back" aria-hidden="true"></div>
+      <div class="env-flap" aria-hidden="true"></div>
+      <article class="letter-card" id="letterCard">
+        <button class="letter-close" id="letterCloseBtn" type="button" aria-label="Close letter">✕</button>
+        
+        <h3 class="letter-heading" id="letterHeading">For Kuku ,</h3>
+        <p class="letter-body">
+          Happy Birthday Khushiii!!! Oo my God thanks for being my itnaaa pyaara dost💕💕.
+          <br /><br />
+          Sach me jitna likhuu utna kam hogaa or jitna ek letter 
+          me fit ayega utna to likhungaa or baki sab call pe hehe. 
+          <br /><br />
+          Jabse hum milee hai kafi khush rehta hu mai, haan bich me thode aansu bi 
+          aye the🤣 kher jo hona tha ho gya. Jitna time bii sath me spend 
+          kiya hai was the bestest time of my life ,full of laughters sach 
+          me aaj tak kisi ke sath itna nahi hasa. I hope ki 
+          ye endless baate endless hii rahe Or aap hamesha khush raho. 
+          Aapki Sari wishes puri hoo or aunty bhi jaldi theek ho jaye.
+          Vo shayari , gaane , haryanvi me baate,ek dusre ko chedna, 
+          naye words pe hasna, har ladai me ek dusre ko manana or fir dono ka sorry bolna 
+          muje hamesha yaad rahenge🫠. 
+          Or jab bii meri galti hoti hai harr barr kyu maaf kr deti ho kabhi to daato mujeee.
+          Sirf naam hii khushi nahi hai tum sachme sabki khushi ka reason ho.
+          <br /><br />
+          Firse Happy wala Bday and Happy new year. Ye saal sabse achha ho, jo bhii 
+          wishes ho sbb purii hoo and meri ek wish bhi puri karddo taki mai gift bhej sakuu. 
+          Or haan mai to tangg karungaaa hehehe....Thank u itna saath dene ke liye
+          or meri harr bekar ki baat sunne ke liye.
+          Byee Byee💗💗
+          <br /><br />
+        </p>
+        <p class="letter-sign"><br />Arnav 💕</p>
+      </article>
+      <div class="env-pocket" aria-hidden="true"></div>
+    </div>
+  </div>
 
   <script src="script.js"></script>
 </body>
