@@ -250,30 +250,37 @@
       micStatus.textContent = "Blow gently toward your phone's mic 🌬️";
 
       const freqData = new Uint8Array(analyser.frequencyBinCount);
-      const timeData = new Uint8Array(analyser.fftSize);
+      let consecutiveBlowFrames = 0;
+
       const detectBlow = () => {
         if (!isListening || celebrationStarted) return;
         analyser.getByteFrequencyData(freqData);
-        analyser.getByteTimeDomainData(timeData);
 
-        // Average lower-mid frequencies where breath/wind sits
-        let freqSum = 0;
-        const limit = Math.min(28, freqData.length);
-        for (let i = 0; i < limit; i++) {
-          freqSum += freqData[i];
+        // Wind/air blowing produces strong low-frequency rumble (bins 1..6)
+        // compared to mid/high speech or ambient room noise (bins 12..40).
+        let lowSum = 0;
+        for (let i = 1; i <= 6; i++) {
+          lowSum += freqData[i];
         }
-        const freqAvg = freqSum / limit;
+        const lowAvg = lowSum / 6;
 
-        // Peak amplitude from time-domain waveform
-        let peak = 0;
-        for (let i = 0; i < timeData.length; i++) {
-          const deviation = Math.abs(timeData[i] - 128);
-          if (deviation > peak) peak = deviation;
+        let midSum = 0;
+        for (let i = 12; i <= 40; i++) {
+          midSum += freqData[i];
+        }
+        const midAvg = midSum / 29;
+
+        const isAirBlow = lowAvg > 130 && lowAvg > midAvg * 1.45;
+        if (isAirBlow) {
+          consecutiveBlowFrames += 1;
+        } else {
+          consecutiveBlowFrames = Math.max(0, consecutiveBlowFrames - 1);
         }
 
         const now = performance.now();
-        if ((freqAvg > 50 || peak > 38) && now - lastBlowTime > 360) {
+        if (consecutiveBlowFrames >= 4 && now - lastBlowTime > 450) {
           lastBlowTime = now;
+          consecutiveBlowFrames = 0;
           blowNextLitCandle();
         }
         micRaf = requestAnimationFrame(detectBlow);
