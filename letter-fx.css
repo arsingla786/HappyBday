@@ -1,0 +1,79 @@
+.env-back, .env-flap, .env-pocket { display: none; }
+.envelope-stage.is-unfolding,
+.envelope-stage.is-unfolding .letter-heading,
+.envelope-stage.is-unfolding .letter-body,
+.envelope-stage.is-unfolding .letter-sign { animation: none; }
+.envelope-stage.is-unfolding .letter-card { animation: none; opacity: 0; pointer-events: none; }
+.envelope-stage.is-unfolding.fx-show .letter-card {
+  animation: fxOpen .9s cubic-bezier(.2, 1.2, .35, 1) forwards;
+  pointer-events: auto;
+}
+@keyframes fxOpen {
+  0% { opacity: 0; transform: scale(.35) rotate(-6deg); clip-path: inset(46% 8% 46% 8% round 26px); }
+  40% { opacity: 1; }
+  100% { opacity: 1; transform: none; clip-path: inset(-60px round 26px); }
+}
+
+.fx-w { display: inline-block; opacity: 0; }
+.fx-show .fx-w { animation: fxInk .55s ease calc(.5s + var(--i) * 30ms) both; }
+.fx-all .fx-w { animation: none; opacity: 1; }
+@keyframes fxInk {
+  0% { opacity: 0; transform: translateY(8px) scale(1.25); filter: blur(4px); color: #ff4d88; }
+  50% { opacity: 1; color: #ff4d88; }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
+
+.fx-env {
+  position: fixed; left: 50%; top: 50%; z-index: 3;
+  width: 260px; height: 170px; margin: -85px 0 0 -130px;
+  filter: drop-shadow(0 18px 24px rgba(68, 46, 28, .35));
+  transition: transform .6s ease-in, opacity .5s;
+}
+.fx-env i { position: absolute; font-style: normal; }
+.fx-back { inset: 0; border-radius: 14px; background: #e9c96a; }
+.fx-paper {
+  left: 14px; right: 14px; top: 12px; bottom: 10px; z-index: 1; border-radius: 8px;
+  background: repeating-linear-gradient(#fffdf4 0 17px, #f2c6d4 17px 19px);
+  transition: transform .55s cubic-bezier(.2, 1.3, .4, 1);
+}
+.fx-front {
+  inset: 0; z-index: 2; border-radius: 14px;
+  background: linear-gradient(#fceea7, #f5da81);
+  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+}
+.fx-flap {
+  left: 0; right: 0; top: 0; height: 100px; z-index: 3; background: #fae8ad;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top; transition: transform .45s ease, z-index 0s .22s;
+}
+.fx-seal {
+  left: calc(50% - 27px); top: 70px; width: 54px; height: 54px; z-index: 4;
+  display: grid; place-items: center; border-radius: 50%; font-size: 24px;
+  background: radial-gradient(circle at 35% 35%, #ff9ebb, #e64980);
+}
+.fx-env.unseal .fx-seal { animation: fxSeal .35s forwards; }
+@keyframes fxSeal {
+  40% { transform: scale(1.35) rotate(-12deg); }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+.fx-env.open .fx-flap { transform: rotateX(180deg); z-index: 0; }
+.fx-env.slide .fx-paper { transform: translateY(-105px); }
+.fx-env.drop { transform: translateY(60vh) rotate(12deg); opacity: 0; }
+
+.fx-rays {
+  position: fixed; left: 50%; top: 50%; z-index: 0; pointer-events: none;
+  width: 160vmax; height: 160vmax; margin: -80vmax 0 0 -80vmax;
+  background: repeating-conic-gradient(rgba(255, 224, 138, .4) 0 8deg, transparent 8deg 20deg);
+  -webkit-mask: radial-gradient(#000, transparent 60%);
+  mask: radial-gradient(#000, transparent 60%);
+  animation: fxSpin 24s linear infinite, fxFade .8s both;
+}
+@keyframes fxSpin { to { transform: rotate(360deg); } }
+@keyframes fxFade { from { opacity: 0; } }
+.fx-flash {
+  position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, #fff, transparent 65%);
+  animation: fxFlash .7s;
+}
+@keyframes fxFlash { 20% { opacity: .9; } }
+.fx-bit { position: fixed; z-index: 4; pointer-events: none; font-size: 20px; }
