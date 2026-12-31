@@ -7,7 +7,12 @@
   const micBtn = document.getElementById("micBtn");
   const micBtnText = document.getElementById("micBtnText");
   const micStatus = document.getElementById("micStatus");
-  const replayBtn = document.getElementById("replayBtn");
+  const scrollCueBtn = document.getElementById("scrollCueBtn");
+  const mailboxSection = document.getElementById("mailboxSection");
+  const mailboxBtn = document.getElementById("mailboxBtn");
+  const mailboxTapHint = document.getElementById("mailboxTapHint");
+  const mailboxBubble = document.getElementById("mailboxBubble");
+  const letterCard = document.getElementById("letterCard");
   const balloonsLayer = document.getElementById("balloonsLayer");
   const bgSparkles = document.getElementById("bgSparkles");
   const bgHearts = document.getElementById("bgHearts");
@@ -256,12 +261,15 @@
 
     try {
       ensureAudioContext();
+      if (audioCtx && audioCtx.state === "suspended") {
+        await audioCtx.resume();
+      }
       try {
         micStream = await navigator.mediaDevices.getUserMedia({
           audio: {
             echoCancellation: false,
             noiseSuppression: false,
-            autoGainControl: true
+            autoGainControl: false
           }
         });
       } catch {
@@ -270,6 +278,7 @@
       const source = audioCtx.createMediaStreamSource(micStream);
       analyser = audioCtx.createAnalyser();
       analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.4;
       source.connect(analyser);
 
       isListening = true;
@@ -279,34 +288,39 @@
 
       const freqData = new Uint8Array(analyser.frequencyBinCount);
       let consecutiveBlowFrames = 0;
+      let calibrationFrames = 0;
+      let baselineSum = 0;
+      let baseline = 20;
 
       const detectBlow = () => {
         if (!isListening || celebrationStarted) return;
         analyser.getByteFrequencyData(freqData);
 
-        // Wind/air blowing produces strong low-frequency rumble (bins 1..6)
-        // compared to mid/high speech or ambient room noise (bins 12..40).
+        // Measure broadband air/wind energy across bins 1..14
         let lowSum = 0;
-        for (let i = 1; i <= 6; i++) {
+        for (let i = 1; i <= 14; i++) {
           lowSum += freqData[i];
         }
-        const lowAvg = lowSum / 6;
+        const lowAvg = lowSum / 14;
 
-        let midSum = 0;
-        for (let i = 12; i <= 40; i++) {
-          midSum += freqData[i];
+        // Auto-calibrate to room noise during the first ~0.3s
+        if (calibrationFrames < 18) {
+          baselineSum += lowAvg;
+          calibrationFrames += 1;
+          baseline = baselineSum / calibrationFrames;
+          micRaf = requestAnimationFrame(detectBlow);
+          return;
         }
-        const midAvg = midSum / 29;
 
-        const isAirBlow = lowAvg > 130 && lowAvg > midAvg * 1.45;
+        const isAirBlow = lowAvg > Math.max(48, baseline + 26);
         if (isAirBlow) {
           consecutiveBlowFrames += 1;
         } else {
-          consecutiveBlowFrames = Math.max(0, consecutiveBlowFrames - 1);
+          consecutiveBlowFrames = 0;
         }
 
         const now = performance.now();
-        if (consecutiveBlowFrames >= 4 && now - lastBlowTime > 450) {
+        if (consecutiveBlowFrames >= 2 && now - lastBlowTime > 380) {
           lastBlowTime = now;
           consecutiveBlowFrames = 0;
           blowNextLitCandle();
@@ -444,31 +458,54 @@
     }, 550);
   }
 
-  function resetExperience() {
-    triggerHaptic(replayBtn);
-    celebrationStarted = false;
-    remaining = TOTAL_CANDLES;
-    if (celebrationRevealTimeout) {
-      clearTimeout(celebrationRevealTimeout);
-      celebrationRevealTimeout = null;
-    }
-    stopHappyBirthdayTune();
-    stopBalloons();
-    micStatus.textContent = "";
+  // Scroll-reveal observer for mailbox section
+  if ("IntersectionObserver" in window && mailboxSection) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            mailboxSection.classList.add("is-visible");
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(mailboxSection);
+  } else if (mailboxSection) {
+    mailboxSection.classList.add("is-visible");
+  }
 
-    celebrateScene.hidden = true;
-    cakeScene.hidden = false;
+  let mailboxOpened = false;
 
-    // Staggered candle-lighting animation
-    candles.forEach((c, idx) => {
-      c.classList.remove("is-relighting");
-      setTimeout(() => {
-        c.classList.remove("is-out");
-        c.classList.add("is-relighting");
-        setTimeout(() => c.classList.remove("is-relighting"), 500);
-      }, idx * 110);
+  if (scrollCueBtn && mailboxSection) {
+    scrollCueBtn.addEventListener("click", () => {
+      triggerHaptic(scrollCueBtn);
+      mailboxSection.scrollIntoView({ behavior: "smooth", block: "start" });
     });
-    updateCounter();
+  }
+
+  if (mailboxBtn && letterCard) {
+    mailboxBtn.addEventListener("click", (e) => {
+      triggerHaptic(mailboxBtn);
+      if (mailboxOpened) return;
+      mailboxOpened = true;
+
+      mailboxBtn.classList.add("is-open");
+      playPopSound();
+      launchConfetti(60, e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight * 0.5);
+
+      if (mailboxBubble) {
+        mailboxBubble.textContent = "Yay! A letter for Khushi! 💌";
+      }
+      if (mailboxTapHint) {
+        mailboxTapHint.hidden = true;
+      }
+
+      setTimeout(() => {
+        letterCard.hidden = false;
+        letterCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 360);
+    });
   }
 
   // Event listeners
@@ -483,7 +520,7 @@
     triggerHaptic(micBtn);
     toggleMic();
   });
-  replayBtn.addEventListener("click", resetExperience);
+
   window.addEventListener("resize", resizeCanvas);
 
   // Init

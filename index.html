@@ -144,7 +144,17 @@
           <span class="word-name">Khushi!</span>
         </h1>
 
-        <div class="wish-with-bears">
+        <!-- Full-Width Glass Wish Card -->
+        <div class="wish-card">
+          <span class="card-corner corner-tl" aria-hidden="true">🌸</span>
+          <span class="card-corner corner-br" aria-hidden="true">💖</span>
+          <p class="bday-message" id="bdayMessage">
+            To my favorite person — thank you for every laugh, late-night talk, and unforgettable memory! 🥹💖<br />
+            May this year bring you endless happiness, love, and everything your heart wishes for. Keep shining always, bestie! ✨🌸
+          </p>
+        </div>
+
+        <div class="bears-row">
           <!-- Left Dancing Pink Bear on Cloud -->
           <div class="bear bear-left" aria-hidden="true">
             <svg viewBox="0 0 120 156" class="bear-svg">
@@ -194,15 +204,7 @@
             </svg>
           </div>
 
-          <!-- Center Glass Wish Card -->
-          <div class="wish-card">
-            <span class="card-corner corner-tl" aria-hidden="true">🌸</span>
-            <span class="card-corner corner-br" aria-hidden="true">💖</span>
-            <p class="bday-message" id="bdayMessage">
-              To my favorite person — thank you for every laugh, late-night talk, and unforgettable memory! 🥹💖<br />
-              May this year bring you endless happiness, love, and everything your heart wishes for. Keep shining always, bestie! ✨🌸
-            </p>
-          </div>
+          <div class="bears-center-badge" aria-hidden="true">🎂 ✨ 💖</div>
 
           <!-- Right Dancing Caramel Bear on Cloud -->
           <div class="bear bear-right" aria-hidden="true">
@@ -250,11 +252,85 @@
           </div>
         </div>
 
-        <div class="celebrate-actions">
-          <button class="btn btn-secondary" id="replayBtn" type="button">
-            🕯️ Relight Candles
-          </button>
+        <button class="scroll-cue" id="scrollCueBtn" type="button">
+          <span>Scroll down for a surprise</span>
+          <span class="scroll-arrow" aria-hidden="true">↓</span>
+        </button>
+      </div>
+
+      <!-- Scroll-down Mailbox & Letter Section -->
+      <div class="mailbox-section" id="mailboxSection">
+        <div class="dotted-trail" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
         </div>
+
+        <div class="speech-bubble" id="mailboxBubble">
+          You have a new letter! 🔔
+        </div>
+
+        <button class="mailbox-btn" id="mailboxBtn" type="button" aria-label="Open mailbox to read your letter">
+          <svg viewBox="0 0 200 260" class="mailbox-svg" aria-hidden="true">
+            <!-- Wooden Post -->
+            <rect x="88" y="138" width="24" height="114" rx="5" fill="#c9854c" stroke="#3c2218" stroke-width="3.5" />
+            <path d="M96 150 L96 240 M104 162 L104 226" stroke="#a66734" stroke-width="2" stroke-linecap="round" />
+
+            <!-- Mailbox Body (Red) -->
+            <path d="M44 142 L44 82 C44 50 72 44 100 44 L138 44 C156 44 168 58 168 82 L168 142 Z"
+              fill="#e63946" stroke="#2d1a24" stroke-width="4" stroke-linejoin="round" />
+
+            <!-- Glossy Highlight -->
+            <path d="M58 64 C66 54 78 52 90 52" stroke="#ff9aa2" stroke-width="4" stroke-linecap="round" fill="none" />
+            <path d="M148 56 C156 60 160 68 160 76" stroke="#ff9aa2" stroke-width="3.5" stroke-linecap="round" fill="none" />
+
+            <!-- Front Arch / Opening -->
+            <path d="M44 142 L44 82 C44 56 62 46 80 46 C98 46 114 56 114 82 L114 142 Z"
+              fill="#c82333" stroke="#2d1a24" stroke-width="4" stroke-linejoin="round" />
+
+            <!-- Peeking Letter Inside (visible when open) -->
+            <g class="mailbox-letter-peek">
+              <rect x="56" y="88" width="46" height="34" rx="4" fill="#fff7fb" stroke="#ff85b3" stroke-width="2.5" />
+              <path d="M56 90 L79 107 L102 90" fill="none" stroke="#ff85b3" stroke-width="2.5" stroke-linejoin="round" />
+              <text x="79" y="116" text-anchor="middle" font-size="11">💖</text>
+            </g>
+
+            <!-- Front Mailbox Door (swings open on tap) -->
+            <g class="mailbox-door">
+              <path d="M44 142 L44 82 C44 56 62 46 80 46 C98 46 114 56 114 82 L114 142 Z"
+                fill="#ef4444" stroke="#2d1a24" stroke-width="4" stroke-linejoin="round" />
+              <rect x="58" y="78" width="42" height="7" rx="3" fill="#b91c1c" stroke="#2d1a24" stroke-width="2.5" />
+              <!-- Rivets -->
+              <circle cx="52" cy="133" r="2.5" fill="#ffd6e0" stroke="#2d1a24" stroke-width="1.5" />
+              <circle cx="106" cy="133" r="2.5" fill="#ffd6e0" stroke="#2d1a24" stroke-width="1.5" />
+            </g>
+
+            <!-- Side Rivets -->
+            <circle cx="122" cy="133" r="2.5" fill="#ffd6e0" stroke="#2d1a24" stroke-width="1.5" />
+            <circle cx="158" cy="133" r="2.5" fill="#ffd6e0" stroke="#2d1a24" stroke-width="1.5" />
+
+            <!-- Red Flag -->
+            <g class="mailbox-flag">
+              <rect x="136" y="20" width="7" height="74" rx="3" fill="#e63946" stroke="#2d1a24" stroke-width="3" />
+              <rect x="136" y="16" width="24" height="18" rx="4" fill="#ef4444" stroke="#2d1a24" stroke-width="3" />
+              <circle cx="139.5" cy="94" r="8" fill="#2d1a24" />
+              <circle cx="139.5" cy="94" r="3" fill="#cbd5e1" />
+            </g>
+          </svg>
+          <span class="mailbox-tap-hint" id="mailboxTapHint">Tap mailbox to open 💌</span>
+        </button>
+
+        <!-- Unfolding Birthday Letter -->
+        <article class="letter-card" id="letterCard" hidden>
+          <div class="letter-seal" aria-hidden="true">💌</div>
+          <h3 class="letter-heading">Dear Khushi,</h3>
+          <p class="letter-body">
+            Happy Birthday to the girl who makes every single day brighter just by being in it! 🌸
+            <br /><br />
+            Thank you for being my safe place, my favorite person to laugh with, and the kindest, most genuine soul I know. No matter where life takes us, I'm always cheering for you and grateful for every memory we share. 💖
+            <br /><br />
+            Here's to more late-night talks, endless laughter, and all your dreams coming true this year! ✨
+          </p>
+          <p class="letter-sign">With lots of love,<br />Your Bestie 💕</p>
+        </article>
       </div>
     </section>
   </main>
